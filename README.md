@@ -2,6 +2,9 @@
 //
 // This sketch interfaces with the Nikon F100 camera to download
 // and manage roll data, camera settings, etc.
+
+
+
 // 
 // Serial  = USB to PC (serial monitor, 115200, Newline)
 // Serial1 = D1 (TX) -> 330R -> camera pin 1
