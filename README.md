@@ -4,13 +4,13 @@ This sketch interfaces with the Nikon F100 camera to download
 and manage roll data, camera settings, etc.
 
 F100 Data Downloader Commands:
-  g  Get roll data from camera
-  d  Delete all roll data from camera
-  m  Display the number of rolls and frames in the camera memory
-  s  Display the current shooting data mode settings
-  r  Set Recording Mode (Simple / Detailed)
-  f  Set Memory Full Action (Delete Old Data / Stop Shooting)
-  c  List current CSM camera settings
+g  Get roll data from camera
+d  Delete all roll data from camera
+m  Display the number of rolls and frames in the camera memory
+s  Display the current shooting data mode settings
+r  Set Recording Mode (Simple / Detailed)
+f  Set Memory Full Action (Delete Old Data / Stop Shooting)
+c  List current CSM camera settings
 
 
 Serial  = USB to PC (serial monitor, 115200, Newline)
