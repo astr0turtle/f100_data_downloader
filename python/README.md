@@ -21,8 +21,8 @@ Files
 - build.bat            builds the stand-alone F100Downloader.exe
 - README.md           this file
 
-Building the .exe (once, on a Windows PC)
------------------------------------------
+Building the .exe on a Windows PC
+---------------------------------
 1. Install Python 3.10 or newer from python.org. Tick "Add python.exe to PATH".
 2. Unzip, then double-click build.bat in the F100_GUI folder.
 3. The finished program is dist\F100Downloader.exe. It runs on any Windows PC
