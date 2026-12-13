@@ -18,7 +18,7 @@ Serial1:
 USB to PC (serial monitor, 115200, Newline)
 
 Serial2:
-D1 (TX) -> 330R -> camera pin 1
+  - D1 (TX) -> 330R -> camera pin 1
 D0 (RX) <- camera pin 8 (10k pull-up to 5V)
 GND -> camera pins 6 and 7
 
