@@ -1,4 +1,5 @@
 F100 Data Downloader - Pro Micro (5V/16MHz, ATmega32U4)<br>
+=======================================================
 
 This sketch interfaces with the Nikon F100 camera to download
 and manage roll data, camera settings, etc.
@@ -36,4 +37,14 @@ L data starts 61 MM F3 00 NN: MM = 01 detailed (13 byte frames),
                               MM = 00 simple (5 byte frames).
 
 Two commands are not listed in the menu because they are meant for the
-GUI program: b shows the four custom settings bytes, w writes four bytes.
+GUI program: b shows the four custom settings bytes, w writes four bytes.<br><br><br>
+
+
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+Required Notice: Copyright (c) 2006 Luis Esteves (https://astroturtle.com)
+
+This software is licensed under the PolyForm Noncommercial License 1.0.0.
+You may use, copy, modify, and distribute this software for noncommercial
+purposes only. Commercial use is strictly prohibited.
+
+Full license text: https://polyformproject.org/licenses/noncommercial/1.0.0
