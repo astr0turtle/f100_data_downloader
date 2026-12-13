@@ -14,21 +14,21 @@ w = write them). They are not listed in the menu. Upload the new sketch first.
 
 Files
 -----
-- f100_gui.py          the program (Python source)
-- app.ico              the program icon (used for the .exe, window and taskbar)
-- app_logo.png         the logo (window icon on non-Windows systems)
-- app_logo_small.png   the small logo shown at the top right of the window
-- build.bat            builds the stand-alone F100Downloader.exe
-- README.md           this file
+- f100_data_downloader_gui.py   the program (Python source)
+- app.ico                       the program icon (used for the .exe, window and taskbar)
+- app_logo.png                  the logo (window icon on non-Windows systems)
+- app_logo_small.png            the small logo shown at the top right of the window
+- build.bat                     builds the stand-alone F100Downloader.exe
+- README.md                     this file
 
 Building the .exe on a Windows PC
 ---------------------------------
 1. Install Python 3.10 or newer from python.org. Tick "Add python.exe to PATH".
 2. Unzip, then double-click build.bat in the F100_GUI folder.
-3. The finished program is dist\F100Downloader.exe. It runs on any Windows PC
+3. The finished program is dist\F100 Data Downloader.exe. It runs on any Windows PC
    without Python. The other files are only needed for building.
 
-To run it without building: python f100_gui.py   (needs: pip install pyserial)
+To run it without building: python f100_data_downloader_gui.py   (needs: pip install pyserial)
 
 Using it
 --------
@@ -65,6 +65,7 @@ Using it
                        there is never shown.
    About               What the program is, and its licence (PolyForm
                        Noncommercial 1.0.0; the web addresses are clickable).
+                      
 4. The camera is only contacted when you press a command button. The first
    command after a pause takes a second or two while the camera wakes up.
    The bar at the bottom right fills only while something is happening.
