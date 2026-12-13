@@ -19,7 +19,7 @@ Files
 - app_logo.png         the logo (window icon on non-Windows systems)
 - app_logo_small.png   the small logo shown at the top right of the window
 - build.bat            builds the stand-alone F100Downloader.exe
-- README.txt           this file
+- README.md           this file
 
 Building the .exe (once, on a Windows PC)
 -----------------------------------------
