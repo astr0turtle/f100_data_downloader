@@ -36,14 +36,14 @@ Using it
    Monitor first: only one program can use the port.
 2. Choose the Arduino's port (Windows: COMx) and press Connect.
 3. Tabs:
-   Roll data           Download roll data, then Save as CSV or "Copy for
+   - Roll data           Download roll data, then Save as CSV or "Copy for
                        spreadsheet" (tab-delimited, paste straight into Excel).
-   Camera and memory   Check memory, read and change the Recording Mode and
+   - Camera and memory   Check memory, read and change the Recording Mode and
                        Memory Full Action, delete all roll data.
                        Read settings fills the drop-downs with what the camera
                        has; a change only takes effect when you press Apply.
                        After a delete the memory is checked automatically.
-   Custom settings     Read custom settings loads the 22 settings into
+   - Custom settings     Read custom settings loads the 22 settings into
                        drop-downs (each shows the option number and text,
                        for example "0: Disabled (initial setting)"). Choose
                        new values (a red dot marks each change), then press
