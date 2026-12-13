@@ -51,7 +51,7 @@ Using it
                        Settings that differ from the initial setting are
                        highlighted. Save as text writes the same listing the
                        sketch's c command prints.
-   Log                 By default only the major events: the program's own
+   - Log                 By default only the major events: the program's own
                        notes (they start with GUI) and the messages the Arduino
                        prints. Commands sent, the menu and the roll data rows
                        are not repeated (the rows are in the Roll data tab).
@@ -63,7 +63,7 @@ Using it
                        tick it first when a log is needed for troubleshooting.
                        The ? the program sends to check that the Arduino is
                        there is never shown.
-   About               What the program is, and its licence (PolyForm
+   - About               What the program is, and its licence (PolyForm
                        Noncommercial 1.0.0; the web addresses are clickable).
                       
 4. The camera is only contacted when you press a command button. The first
