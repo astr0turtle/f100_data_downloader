@@ -88,3 +88,4 @@ Notes
 - A full download (30 rolls, about 14 KB) takes roughly half a minute.
 - Windows may show a SmartScreen or antivirus warning for a freshly built
   .exe (it is unsigned); choose "More info" / "Run anyway" or allow it.
+
