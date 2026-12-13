@@ -14,12 +14,12 @@ w = write them). They are not listed in the menu. Upload the new sketch first.
 
 Files
 -----
-f100_gui.py          the program (Python source)
-app.ico              the program icon (used for the .exe, window and taskbar)
-app_logo.png         the logo (window icon on non-Windows systems)
-app_logo_small.png   the small logo shown at the top right of the window
-build.bat            builds the stand-alone F100Downloader.exe
-README.txt           this file
+f100_gui.py          the program (Python source)<br>
+app.ico              the program icon (used for the .exe, window and taskbar)<br>
+app_logo.png         the logo (window icon on non-Windows systems)<br>
+app_logo_small.png   the small logo shown at the top right of the window<br>
+build.bat            builds the stand-alone F100Downloader.exe<br>
+README.txt           this file<br>
 
 Building the .exe (once, on a Windows PC)
 -----------------------------------------
