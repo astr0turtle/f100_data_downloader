@@ -22,8 +22,8 @@ D1 (TX) -> 330R -> camera pin 1
 D0 (RX) <- camera pin 8 (10k pull-up to 5V)
 GND -> camera pins 6 and 7
 
-9600 baud, 8E1. Roll data is output tab delimited (for pasting into a
-spreadsheet) or screen formatted (aligned columns), chosen after the g command.
+9600 baud, 8E1. Roll data is output tab delimited (for pasting into a spreadsheet) or screen formatted (aligned columns), chosen after the g command.
+
 Commands sent: 00 (wake), C, D (write custom settings), M, O, L (read),
 
 - E (delete), N (write settings).
