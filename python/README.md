@@ -36,14 +36,14 @@ Using it
    Monitor first: only one program can use the port.
 2. Choose the Arduino's port (Windows: COMx) and press Connect.
 3. Tabs:
-   - Roll data           Download roll data, then Save as CSV or "Copy for
+   - Roll data         Download roll data, then Save as CSV or "Copy for
                        spreadsheet" (tab-delimited, paste straight into Excel).
-   - Camera and memory   Check memory, read and change the Recording Mode and
+   - Camera and memory Check memory, read and change the Recording Mode and
                        Memory Full Action, delete all roll data.
                        Read settings fills the drop-downs with what the camera
                        has; a change only takes effect when you press Apply.
                        After a delete the memory is checked automatically.
-   - Custom settings     Read custom settings loads the 22 settings into
+   - Custom settings   Read custom settings loads the 22 settings into
                        drop-downs (each shows the option number and text,
                        for example "0: Disabled (initial setting)"). Choose
                        new values (a red dot marks each change), then press
@@ -51,7 +51,7 @@ Using it
                        Settings that differ from the initial setting are
                        highlighted. Save as text writes the same listing the
                        sketch's c command prints.
-   - Log                 By default only the major events: the program's own
+   - Log               By default only the major events: the program's own
                        notes (they start with GUI) and the messages the Arduino
                        prints. Commands sent, the menu and the roll data rows
                        are not repeated (the rows are in the Roll data tab).
@@ -63,7 +63,7 @@ Using it
                        tick it first when a log is needed for troubleshooting.
                        The ? the program sends to check that the Arduino is
                        there is never shown.
-   - About               What the program is, and its licence (PolyForm
+   - About             What the program is, and its licence (PolyForm
                        Noncommercial 1.0.0; the web addresses are clickable).
                       
 4. The camera is only contacted when you press a command button. The first
