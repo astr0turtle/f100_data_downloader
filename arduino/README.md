@@ -28,14 +28,14 @@ Commands sent: 00 (wake), C, D (write custom settings), M, O, L (read),
 
 - E (delete), N (write settings).
 
-- C reply payload 61 B1 B2 B3 B4: the 22 custom settings (CSM) packed into
-  32 bits, bit 0 = lowest bit of B1. All zero = factory defaults.
-  D = 44 50 00 04 B1 B2 B3 B4 writes them back (reply 00 01 61).
+- C reply payload 61 B1 B2 B3 B4: the 22 custom settings (CSM) packed into 32 bits, bit 0 = lowest bit of B1. All zero = factory defaults.
+
+- D = 44 50 00 04 B1 B2 B3 B4 writes them back (reply 00 01 61).
   
 - M reply payload 61 SS, SS = shooting data settings byte:
-  bit 0 memory full action (1 = delete old data, 0 = stop shooting)
-  bit 3 recording mode (1 = detailed / FULL, 0 = simple)
-  bit 1 always 1 so far, bit 4 set while shooting data is stored
+  - bit 0 memory full action (1 = delete old data, 0 = stop shooting)
+  - bit 3 recording mode (1 = detailed / FULL, 0 = simple)
+  - bit 1 always 1 so far, bit 4 set while shooting data is stored
 
 - N command 4E 50 00 01 VV writes the whole settings byte (reply 61 = OK).
 
