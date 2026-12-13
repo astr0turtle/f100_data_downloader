@@ -14,10 +14,10 @@ F100 Data Downloader Commands:
  - c  List current CSM camera settings
 
 
-Serial:
+Serial1:
 USB to PC (serial monitor, 115200, Newline)
 
-Serial1:
+Serial2:
 D1 (TX) -> 330R -> camera pin 1
 D0 (RX) <- camera pin 8 (10k pull-up to 5V)
 GND -> camera pins 6 and 7
