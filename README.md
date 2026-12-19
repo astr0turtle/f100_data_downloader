@@ -1,7 +1,9 @@
 Data Downloader for the Nikon F100 Camera
 =========================================
 
-Full details on how to make a cable for the Nikon F100 camera, and build Arduino, USB-TTL and MAX232 based circuits to connect to the camera are available on my web page: https://www.astroturtle.com/arduino-data-downloader-for-the-nikon-f100-camera/
+Full details on how to make a cable for the Nikon F100 camera, and build Arduino, USB-TTL and MAX232 based circuits to connect to the camera are available on my web page: 
+
+https://www.astroturtle.com/arduino-data-downloader-for-the-nikon-f100-camera/
 
 The Arduino .ino version of the F100 Data downloader outputs everything to the serial monitor. Setup the serial monitor at 115200 baud and use Newline. After loading the sketch, the serial monitor will display the the options menu. To see the Options Menu, send any character that isn’t used by the menu and it will be re-listed. 
 
