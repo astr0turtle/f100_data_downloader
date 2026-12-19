@@ -16,9 +16,9 @@ F100 Data Downloader Commands:
 
 Notes
 -----
-Delete roll data is refused while film is loaded. (camera requirement)
-Recording mode and Memory Full Action can only be changed while the camera memory is empty. (also camera requirement)
-Roll data is output tab delimited (for pasting into a spreadsheet) or screen formatted (aligned columns), chosen after the g command.
+- Roll data is output tab delimited (for pasting into a spreadsheet) or screen formatted (aligned columns), chosen after the g command.
+- Delete roll data is refused while film is loaded. (camera requirement)
+- Recording mode and Memory Full Action can only be changed while the camera memory is empty. (also camera requirement)
 
 Serial1:
   - USB to PC (serial monitor, 115200, Newline)
