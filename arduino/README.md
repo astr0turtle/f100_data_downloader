@@ -13,6 +13,11 @@ F100 Data Downloader Commands:
  - f  Set Memory Full Action (Delete Old Data / Stop Shooting)
  - c  List current CSM camera settings
 
+
+Notes
+-----
+Delete roll data is refused while film is loaded. (camera requirement)
+Recording mode and Memory Full Action can only be changed while the camera memory is empty. (also camera requirement)
 Roll data is output tab delimited (for pasting into a spreadsheet) or screen formatted (aligned columns), chosen after the g command.
 
 Serial1:
