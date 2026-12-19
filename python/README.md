@@ -70,16 +70,6 @@ Using it
    command after a pause takes a second or two while the camera wakes up.
    The bar at the bottom right fills only while something is happening.
 
-Writing custom settings - please read
--------------------------------------
-- Only the bits of the settings you change are touched; every other bit is
-  written back exactly as it was read, and the program asks you to confirm the
-  list of changes before writing.
-- The sketch reads the settings back after writing and reports an error if the
-  camera did not keep them.
-- A write has been confirmed on a real camera for CSM01 (changed and restored).
-  Try other settings one at a time and check them on the camera.
-
 Notes
 -----
 - Recording mode and Memory Full Action can only be changed while the camera
