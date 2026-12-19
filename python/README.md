@@ -76,7 +76,7 @@ Notes
   memory is empty (the camera's rule). Delete is refused while film is loaded.
 - If connecting fails, the Arduino may still be busy waiting for the camera
   (it waits up to 10 seconds). Wait a moment and try again.
-- A full download (30 rolls, about 14 KB) takes roughly half a minute.
+- A full download (30 rolls, about 14 KB) takes roughly 10-15 seconds.
 - Windows may show a SmartScreen or antivirus warning for a freshly built
   .exe (it is unsigned); choose "More info" / "Run anyway" or allow it.
 
