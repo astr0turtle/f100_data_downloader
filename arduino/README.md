@@ -20,7 +20,7 @@ Serial1:
 
 Serial2:
   - 9600 baud, 8E1
-  - D1 (TX) -> 330R -> camera pin 1
-  - D0 (RX) <- camera pin 8 (10k pull-up to 5V)
-  - GND -> camera pins 6 and 7
+  - D1 (TX) -> 100R -> camera pin 1
+  - D0 (RX) <- camera pin 8 (2K pull-up to 5V)
+  - GND -> camera pin 6
 
