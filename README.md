@@ -11,7 +11,6 @@ The F100 Data Downloader allows you to:
 - Delete all roll data from camera
 - Display the number of rolls and frames in the camera memory
 - Display the current shooting data mode settings
-- Enable/Disable Record Shooting Data
 - Set Recording Mode Options (Simple / Detailed)
 - Set Memory Full Action (Delete Old Data / Stop Shooting)
 - List current CSM camera settings (The Python version allows changing settings)
