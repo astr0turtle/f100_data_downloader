@@ -1,5 +1,5 @@
-F100 Data Downloader - Pro Micro (5V/16MHz, ATmega32U4)
-=======================================================
+F100 Data Downloader - Arduino Pro Micro (5V/16MHz, ATmega32U4)
+===============================================================
 
 This sketch interfaces with the Nikon F100 camera to download
 and manage roll data, camera settings, etc.
