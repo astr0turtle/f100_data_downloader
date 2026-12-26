@@ -8,14 +8,14 @@ Arduino sketch through its USB serial port, exactly as the Arduino serial
 monitor does, but with buttons, tables and file export.
 
 The Arduino still talks to the camera. This program only sends the sketch's
-commands (g, d, m, s, r, f and the GUI helper commands b and w) and turns the
+commands (g, d, m, s, e, r, f and the GUI helper commands b and w) and turns the
 text it prints into tables and drop-downs.
 
 Needs:  Python 3.10+, pyserial.   Build an .exe with build.bat (PyInstaller).
 
 *
 * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-* Required Notice: Copyright (c) 2006 Luis Esteves (https://astroturtle.com)
+* Required Notice: Copyright (c) 2026 Luis Esteves (https://astroturtle.com)
 *
 * This software is licensed under the PolyForm Noncommercial License 1.0.0.
 * You may use, copy, modify, and distribute this software for noncommercial
@@ -35,6 +35,7 @@ import time
 import tkinter as tk
 import webbrowser
 from tkinter import filedialog, messagebox, ttk
+from tkinter import font as tkfont
 
 import serial
 from serial.tools import list_ports
@@ -55,6 +56,13 @@ ROW_RE = re.compile(r"^\d+\t")
 DONE_RE = re.compile(r"^Downloaded (\d+) rolls?, (\d+) frames?$")
 COUNTER_RE = re.compile(r"^Camera Roll Counter: (\d+) rolls?$")
 MEMORY_RE = re.compile(r"^Camera memory contains: (\d+) rolls? (\d+) frames?$")
+SETTING_RE = re.compile(r"^(Record Shooting Data|Recording Mode|Memory Full Action)\.*:\s*(.+)$",
+                        re.IGNORECASE)
+SETTING_KEYS = {"record shooting data": "record", "recording mode": "recording",
+                "memory full action": "memfull"}
+# part of the sketch's error when a command needs Record Shooting Data
+DISABLED_MARK = "because Record Shooting Data is disabled"
+DISABLED_HINT = "Enable it under Shooting data settings on the Camera and memory tab."
 CSM_BYTES_RE = re.compile(r"^Camera settings bytes: ([0-9A-Fa-f]{2}) ([0-9A-Fa-f]{2}) "
                           r"([0-9A-Fa-f]{2}) ([0-9A-Fa-f]{2})$")
 
@@ -63,9 +71,10 @@ CSM_BYTES_RE = re.compile(r"^Camera settings bytes: ([0-9A-Fa-f]{2}) ([0-9A-Fa-f
 # answers itself, and the roll data (it is shown in the Roll data table).
 LOG_HIDE_PREFIXES = ("F100 Data Downloader Commands:", "Type s to", "Type t to", "Any other input",
                      "This will permanently delete", "Type y and press", "Set Recording Mode:",
-                     "Set Memory Full Action:", "Select 1 or 2", "Enter the four custom settings bytes",
+                     "Set Memory Full Action:", "Record Shooting Data:", "Select 1 or 2",
+                     "Enter the four custom settings bytes",
                      "Anything else cancels")
-MENU_ITEM_RE = re.compile(r"^\s+[gdmsrfc12]\s\s\S")      # menu items and the 1 / 2 choices
+MENU_ITEM_RE = re.compile(r"^\s+[gdmserfc12]\s\s\S")      # menu items and the 1 / 2 choices
 
 
 def log_worthy(line):
@@ -133,13 +142,12 @@ class LogView:
 
 
 ABOUT_TITLE = "F100 Data Downloader"
-ABOUT_BODY = ('A Windows/Linux/macOS program written in Python that drives the "F100 Data '
-              'Downloader" Arduino sketch through its USB serial port, exactly as the Arduino '
-              'serial monitor does, but with buttons, tables and file export. The Arduino sketch '
-              'was written for the Arduino Pro Micro and must be loaded on to the device using '
-              'the Arduino IDE for this program to function.')
+ABOUT_BODY = """This is a Windows/Linux/macOS program written in Python that provides an easy to use graphical interface for the f100_data_downloader_arduino.ino Arduino sketch available here:
+https://github.com/astr0turtle/f100_data_downloader/tree/main/arduino
+The Arduino sketch was written for the Arduino Pro Micro and must be loaded on to the device using the Arduino IDE for this program to function.
+This Python program does not talk directly to the camera. It opens the Arduino’s USB serial port at 115200 baud (as the Arduino IDE Serial Monitor does), sends the sketch’s text commands, and turns the sketch outputs into tables, drop-downs and files.\n"""
 ABOUT_LICENSE = """* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-* Required Notice: Copyright (c) 2006 Luis Esteves (https://astroturtle.com)
+* Required Notice: Copyright (c) 2026 Luis Esteves (https://astroturtle.com)
 *
 * This software is licensed under the PolyForm Noncommercial License 1.0.0.
 * You may use, copy, modify, and distribute this software for noncommercial
@@ -348,19 +356,28 @@ def parse_memory(lines):
 
 
 def parse_shooting(lines):
+    """The s command's lines -> {"record": ..., "recording": ..., "memfull": ...}."""
     info = {}
     for line in lines:
-        text = line.strip()
-        if text.lower().startswith("recording mode:"):
-            info["recording"] = text.split(":", 1)[1].strip().upper()
-        elif text.lower().startswith("memory full action:"):
-            info["memfull"] = text.split(":", 1)[1].strip().upper()
+        m = SETTING_RE.match(line.strip())
+        if m:
+            info[SETTING_KEYS[m.group(1).lower()]] = m.group(2).strip().upper()
     return info
+
+
+def disabled_message(lines):
+    """The lines to show if a command was refused because Record Shooting Data
+    is disabled, otherwise None. The sketch's hint names its e command, so it
+    is replaced by one that fits this program."""
+    for line in lines:
+        if DISABLED_MARK in line:
+            return [line.strip(), DISABLED_HINT]
+    return None
 
 
 PROMPT_PREFIXES = ("Connecting to camera", "Type s to", "Type t to", "Any other input",
                    "This will permanently delete", "Type y and press", "Set Recording Mode:",
-                   "Set Memory Full Action:", "1  ", "2  ", "Select 1 or 2",
+                   "Set Memory Full Action:", "Record Shooting Data:", "1  ", "2  ", "Select 1 or 2",
                    "Enter the four custom settings bytes", "Anything else cancels")
 
 
@@ -482,8 +499,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_TITLE)
-        self.geometry("1280x740")
-        self.minsize(960, 560)
+        self.geometry("1100x825")
+        self.minsize(1100, 500)
         self._set_icon()
         self.q = queue.Queue()
         self.dev = Device(lambda d, t: self.q.put(("log", d, t)))
@@ -493,6 +510,7 @@ class App(tk.Tk):
         self.rx_frames = 0
         self.roll_columns = []
         self.roll_rows = []
+        self.rec_enabled = None      # Record Shooting Data on the camera (None = not known)
         self.csm_raw = None          # the four bytes as last read from the camera
         self.csm_cur = {}            # setting -> option value on the camera
         self.csm_w = {}              # setting -> widgets of its row
@@ -595,6 +613,10 @@ class App(tk.Tk):
         frame.pack(fill="both", expand=True)
         self.rolls_tree.tag_configure("a", background="#ffffff")
         self.rolls_tree.tag_configure("b", background="#eef3fa")
+        # covers the table while Record Shooting Data is disabled
+        self.rolls_disabled = tk.Label(frame, foreground="#b00000", background="#ffffff",
+                                       font=("TkDefaultFont", 11, "bold"), justify="center",
+                                       wraplength=800)
 
     def _build_camera_tab(self):
         tab = ttk.Frame(self.nb, padding=12)
@@ -611,40 +633,60 @@ class App(tk.Tk):
         row = ttk.Frame(sett)
         row.pack(fill="x")
         self._action(ttk.Button(row, text="Read settings", command=self.start_read_settings)).pack(side="left")
+        self.record_var = tk.StringVar(value="Record Shooting Data: Not checked yet.")
         self.recording_var = tk.StringVar(value="Recording mode: Not checked yet.")
         self.memfull_var = tk.StringVar(value="Memory full action: Not checked yet.")
-        ttk.Label(row, textvariable=self.recording_var).pack(side="left", padx=(16, 8))
+        ttk.Label(row, textvariable=self.record_var).pack(side="left", padx=(16, 8))
+        ttk.Label(row, textvariable=self.recording_var).pack(side="left", padx=8)
         ttk.Label(row, textvariable=self.memfull_var).pack(side="left", padx=8)
         ttk.Label(sett, text="Reading the settings fills the drop-downs with what the camera has. "
-                  "A change only takes effect when you press Apply, and only while the camera "
-                  "memory is empty (download and delete the data first).",
-                  wraplength=900, justify="left").pack(anchor="w", pady=(8, 4))
+                  "A change only takes effect when you press Apply. Recording mode and memory full "
+                  "action need Record Shooting Data enabled and an empty camera memory (download "
+                  "and delete the data first).",
+                  wraplength=860, justify="left").pack(anchor="w", pady=(8, 4))
+        r0 = ttk.Frame(sett)
+        r0.pack(fill="x", pady=2)
+        ttk.Label(r0, text="Record Shooting Data:", width=22).pack(side="left")
+        self.record_choice = tk.StringVar(value="Enabled")
+        record_box = ttk.Combobox(r0, textvariable=self.record_choice, values=("Enabled", "Disabled"),
+                                  state="readonly", width=18)
+        record_box.pack(side="left", padx=6)
+        record_box.bind("<<ComboboxSelected>>", lambda e: self.on_record_select())
+        self._action(ttk.Button(r0, text="Apply", command=self.start_set_record)).pack(side="left")
         r1 = ttk.Frame(sett)
         r1.pack(fill="x", pady=2)
         ttk.Label(r1, text="Recording mode:", width=22).pack(side="left")
         self.rec_choice = tk.StringVar(value="Detailed")
-        ttk.Combobox(r1, textvariable=self.rec_choice, values=("Simple", "Detailed"),
-                     state="readonly", width=18).pack(side="left", padx=6)
-        self._action(ttk.Button(r1, text="Apply", command=self.start_set_recording)).pack(side="left")
+        self.rec_box = ttk.Combobox(r1, textvariable=self.rec_choice, values=("Simple", "Detailed"),
+                                    state="readonly", width=18)
+        self.rec_box.pack(side="left", padx=6)
+        self.rec_apply_btn = self._action(ttk.Button(r1, text="Apply", command=self.start_set_recording))
+        self.rec_apply_btn.pack(side="left")
         r2 = ttk.Frame(sett)
         r2.pack(fill="x", pady=2)
         ttk.Label(r2, text="Memory full action:", width=22).pack(side="left")
         self.full_choice = tk.StringVar(value="Delete Old Data")
-        ttk.Combobox(r2, textvariable=self.full_choice, values=("Delete Old Data", "Stop Shooting"),
-                     state="readonly", width=18).pack(side="left", padx=6)
-        self._action(ttk.Button(r2, text="Apply", command=self.start_set_memfull)).pack(side="left")
+        self.cam_rec, self.cam_full = "Detailed", "Delete Old Data"
+        self.full_box = ttk.Combobox(r2, textvariable=self.full_choice,
+                                     values=("Delete Old Data", "Stop Shooting"),
+                                     state="readonly", width=18)
+        self.full_box.pack(side="left", padx=6)
+        self.full_apply_btn = self._action(ttk.Button(r2, text="Apply", command=self.start_set_memfull))
+        self.full_apply_btn.pack(side="left")
 
         dele = ttk.LabelFrame(tab, text="Delete", padding=10)
         dele.pack(fill="x", pady=(0, 10))
         self._action(ttk.Button(dele, text="Delete all roll data...", command=self.start_delete)).pack(side="left")
         ttk.Label(dele, text="Permanently erases the shooting data in the camera. "
-                  "The camera refuses while film is loaded.").pack(side="left", padx=14)
+                  "(Will not work if film is loaded)").pack(side="left", padx=14)
 
         msg = ttk.LabelFrame(tab, text="Messages from the camera", padding=6)
         msg.pack(fill="both", expand=True)
-        self.msg_text = tk.Text(msg, height=6, wrap="word", state="disabled")
+        self.msg_text = tk.Text(msg, height=4, wrap="word", state="disabled")
         self.msg_text.pack(fill="both", expand=True)
         self.msg_text.tag_configure("error", foreground="#b00000")
+        self.msg_text.tag_configure("disabled", foreground="#b00000",
+                                    font=("TkDefaultFont", 10, "bold"))
 
     def _build_csm_tab(self):
         tab = ttk.Frame(self.nb, padding=8)
@@ -667,7 +709,7 @@ class App(tk.Tk):
 
         head = tk.Frame(tab)
         head.pack(fill="x")
-        for text, width in (("", 2), ("CSM", 6), ("Setting", 46)):
+        for text, width in (("", 2), ("CSM", 6), ("Setting", 8)):
             tk.Label(head, text=text, width=width, anchor="w", font=("TkDefaultFont", 9, "bold")
                      ).pack(side="left", padx=(2, 0))
 
@@ -678,7 +720,8 @@ class App(tk.Tk):
         inner = tk.Frame(canvas, background="#ffffff")
         inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
         win = canvas.create_window((0, 0), window=inner, anchor="nw")
-        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win, width=e.width))
+        canvas.bind("<Configure>", lambda e: (canvas.itemconfigure(win, width=e.width),
+                                              self.layout_csm(e.width)))
         canvas.configure(yscrollcommand=vs.set)
         canvas.pack(side="left", fill="both", expand=True)
         vs.pack(side="right", fill="y")
@@ -705,18 +748,41 @@ class App(tk.Tk):
             row = tk.Frame(inner, background=bg)
             row.grid(row=i, column=0, sticky="ew")
             marker = tk.Label(row, text="", width=2, background=bg, foreground="#d00000")
-            marker.pack(side="left")
-            tk.Label(row, text="CSM%02d" % n, width=6, anchor="w", background=bg).pack(side="left")
-            name = tk.Label(row, text=label, width=46, anchor="w", justify="left",
-                            wraplength=350, background=bg)
-            name.pack(side="left", padx=2)
+            marker.grid(row=0, column=0)
+            number = tk.Label(row, text="CSM%02d" % n, width=6, anchor="w", background=bg)
+            number.grid(row=0, column=1)
+            # the wrap width and the column widths are set by layout_csm
+            name = tk.Label(row, text=label, anchor="w", justify="left", background=bg)
+            name.grid(row=0, column=2, sticky="w", padx=2)
             var = tk.StringVar()
             combo = ttk.Combobox(row, textvariable=var, values=[csm_option(n, v) for v, _ in options],
-                                 state="disabled", width=88)
-            combo.pack(side="right", padx=(4, 8), pady=3)
+                                 state="disabled", width=1)
+            combo.grid(row=0, column=3, sticky="ew", padx=(4, 8), pady=3)
             combo.bind("<<ComboboxSelected>>", lambda e, n=n: self.on_csm_select(n))
             self.csm_w[n] = {"row": row, "marker": marker, "name": name,
                              "combo": combo, "var": var, "bg": bg}
+        self.csm_fixed = (marker, number)
+
+    def layout_csm(self, width):
+        """Shares the width of a row between the setting's name and its drop-down.
+
+        The drop-downs get the room their longest option needs and the names get
+        the rest. In a narrow window the names wrap; they are never cut off."""
+        label_font = tkfont.nametofont("TkDefaultFont")
+        combo_font = tkfont.nametofont("TkTextFont")
+        name_need = max(label_font.measure(d[0]) for d in CSM_DEFS.values()) + 16
+        combo_need = max(combo_font.measure(csm_option(n, v))
+                         for n, d in CSM_DEFS.items() for v, _t in d[1]) + 40
+        # marker and number columns, the name's padding and the drop-down's padding
+        room = width - sum(w.winfo_reqwidth() for w in self.csm_fixed) - 16
+        # names keep at least this much before the drop-downs start to shrink
+        name_min = min(name_need, label_font.measure("x" * 36))
+        name_width = max(name_min, min(name_need, room - combo_need))
+        combo_width = max(1, room - name_width)
+        for w in self.csm_w.values():
+            w["row"].columnconfigure(2, minsize=name_width + 4)
+            w["row"].columnconfigure(3, minsize=combo_width + 12)
+            w["name"].configure(wraplength=name_width - 8)
 
     def _build_log_tab(self):
         tab = ttk.Frame(self.nb, padding=8)
@@ -750,14 +816,12 @@ class App(tk.Tk):
         text.tag_configure("license", font=("Consolas", 10))
         text.tag_configure("link", foreground="#0b57d0", underline=True)
         text.insert("end", ABOUT_TITLE + "\n", "title")
-        text.insert("end", ABOUT_BODY + "\n", "body")
-        start = text.index("end-1c")
-        text.insert("end", ABOUT_LICENSE, "license")
-        # the web addresses open in the browser
-        for m in URL_RE.finditer(ABOUT_LICENSE):
-            first = "%s+%dc" % (start, m.start())
-            last = "%s+%dc" % (start, m.end())
-            text.tag_add("link", first, last)
+        # the web addresses in the text and the license open in the browser
+        for block, tag in ((ABOUT_BODY + "\n", "body"), (ABOUT_LICENSE, "license")):
+            start = text.index("end-1c")
+            text.insert("end", block, tag)
+            for m in URL_RE.finditer(block):
+                text.tag_add("link", "%s+%dc" % (start, m.start()), "%s+%dc" % (start, m.end()))
         text.tag_bind("link", "<Button-1>", lambda e: self._open_link(text, e))
         text.tag_bind("link", "<Enter>", lambda e: text.configure(cursor="hand2"))
         text.tag_bind("link", "<Leave>", lambda e: text.configure(cursor="arrow"))
@@ -790,6 +854,7 @@ class App(tk.Tk):
         can_act = self.connected and not self.busy
         for w in self.action_widgets:
             w.configure(state="normal" if can_act else "disabled")
+        self.update_record_options()
         self.connect_btn.configure(state="disabled" if self.busy else "normal",
                                    text="Disconnect" if self.connected else "Connect")
         free = (not self.connected) and (not self.busy)
@@ -804,11 +869,51 @@ class App(tk.Tk):
         for w in self.csm_w.values():
             w["combo"].configure(state="readonly" if csm_ready else "disabled")
 
+    def record_options_locked(self):
+        """Recording mode and memory full action cannot be chosen while Record
+        Shooting Data is disabled on the camera or in its drop-down."""
+        return self.rec_enabled is False or self.record_choice.get() == "Disabled"
+
+    def update_record_options(self):
+        """Blanks and locks the two dependent drop-downs, or brings them back."""
+        locked = self.record_options_locked()
+        if locked:
+            self.rec_choice.set("")
+            self.full_choice.set("")
+        else:
+            if not self.rec_choice.get():
+                self.rec_choice.set(self.cam_rec)
+            if not self.full_choice.get():
+                self.full_choice.set(self.cam_full)
+        for box in (self.rec_box, self.full_box):
+            box.configure(state="disabled" if locked else "readonly")
+        ready = self.connected and not self.busy and not locked
+        for button in (self.rec_apply_btn, self.full_apply_btn):
+            button.configure(state="normal" if ready else "disabled")
+
+    def on_record_select(self):
+        self.update_record_options()
+
+    def set_record_state(self, enabled):
+        """Records what the camera said about Record Shooting Data."""
+        self.rec_enabled = enabled
+        self.record_choice.set("Enabled" if enabled else "Disabled")
+        self.record_var.set("Record Shooting Data: " + ("ENABLED" if enabled else "DISABLED"))
+        if enabled:
+            self.rolls_disabled.place_forget()
+        else:
+            self.recording_var.set("Recording mode: -")
+            self.memfull_var.set("Memory full action: -")
+        self.update_record_options()
+
     def show_messages(self, lines):
         self.msg_text.configure(state="normal")
         self.msg_text.delete("1.0", "end")
         for line in lines:
-            tag = ("error",) if line.startswith(("ERROR", "WARNING")) else ()
+            if DISABLED_MARK in line or line == DISABLED_HINT:
+                tag = ("disabled",)
+            else:
+                tag = ("error",) if line.startswith(("ERROR", "WARNING")) else ()
             self.msg_text.insert("end", line + "\n", tag)
         self.msg_text.configure(state="disabled")
 
@@ -965,6 +1070,12 @@ class App(tk.Tk):
         self.show_messages(lines)
         (messagebox.showerror if is_error else messagebox.showinfo)(title, text)
 
+    def on_disabled(self, messages):
+        """A command was refused: Record Shooting Data is disabled (no popup)."""
+        self.set_record_state(False)
+        self.show_messages(messages)
+        self.set_status(messages[0])
+
     # ---- g: roll data ----------------------------------------------------------
     def start_download(self):
         self.cur_op = "download"
@@ -973,9 +1084,28 @@ class App(tk.Tk):
 
     def op_download(self):
         lines = self.dev.run("g", 300, self.emit, prompt=PROMPT_GET, answer="t")
-        self.q.put(("rolls", parse_rolls(lines), message_lines(lines)))
+        refused = disabled_message(lines)
+        if refused:
+            self.q.put(("rolls_disabled", refused))
+        else:
+            self.q.put(("rolls", parse_rolls(lines), message_lines(lines)))
+
+    def on_rolls_disabled(self, messages):
+        """Shows the refusal where the roll data normally appears. Data from an
+        earlier download is kept and can still be saved or copied."""
+        self.on_disabled(messages)
+        text = "\n".join(messages)
+        if self.roll_rows:
+            text += "\n\nThe roll data downloaded earlier is kept. It can still be saved or copied."
+        else:
+            self.rolls_summary.set("No data downloaded.")
+        self.rolls_disabled.configure(text=text)
+        self.rolls_disabled.place(in_=self.rolls_tree, x=0, y=0, relwidth=1, relheight=1)
 
     def on_rolls(self, data, messages):
+        self.rolls_disabled.place_forget()
+        if data["downloaded_rolls"] is not None and self.rec_enabled is False:
+            self.set_record_state(True)
         self.roll_columns = data["columns"]
         rows = []
         for r in data["rolls"]:
@@ -1038,7 +1168,15 @@ class App(tk.Tk):
 
     def op_memory(self):
         lines = self.dev.run("m", 300, self.emit)
-        self.q.put(("memory", parse_memory(lines), message_lines(lines), True))
+        refused = disabled_message(lines)
+        if refused:
+            self.q.put(("memory_disabled", refused))
+        else:
+            self.q.put(("memory", parse_memory(lines), message_lines(lines), True))
+
+    def on_memory_disabled(self, messages):
+        self.memory_var.set("Not available.")
+        self.on_disabled(messages)
 
     def on_memory(self, result, messages, popup):
         self.show_messages(messages)
@@ -1049,6 +1187,8 @@ class App(tk.Tk):
                 messagebox.showerror("Check memory", "\n".join(messages) or "No answer from the camera.")
         else:
             rolls, frames = result
+            if self.rec_enabled is False:
+                self.set_record_state(True)
             self.memory_var.set("%d roll%s, %d frame%s stored" % (
                 rolls, "" if rolls == 1 else "s", frames, "" if frames == 1 else "s"))
             self.set_status("Camera memory: " + self.memory_var.get())
@@ -1064,17 +1204,28 @@ class App(tk.Tk):
     def on_shooting(self, info, messages):
         """Shows the settings read from the camera; never opens a popup."""
         self.show_messages(messages)
-        if "recording" in info:
+        if "recording" not in info:
+            self.set_status("Could not read the shooting data settings - see the messages.")
+            return
+        enabled = info.get("record", "ENABLED") != "DISABLED"
+        if enabled:
+            # the drop-downs follow the camera until the user changes them
+            self.cam_rec = "Simple" if info["recording"] == "SIMPLE" else "Detailed"
+            if "memfull" in info:
+                self.cam_full = ("Delete Old Data" if info["memfull"].startswith("DELETE")
+                                 else "Stop Shooting")
+            self.rec_choice.set(self.cam_rec)
+            self.full_choice.set(self.cam_full)
+        self.set_record_state(enabled)
+        if enabled:
             self.recording_var.set("Recording mode: " + info["recording"])
             self.memfull_var.set("Memory full action: " + info.get("memfull", "-"))
-            # the drop-downs follow the camera until the user changes them
-            self.rec_choice.set("Simple" if info["recording"] == "SIMPLE" else "Detailed")
-            if "memfull" in info:
-                self.full_choice.set("Delete Old Data" if info["memfull"].startswith("DELETE")
-                                     else "Stop Shooting")
-            self.set_status("Shooting data settings read.")
-        else:
-            self.set_status("Could not read the shooting data settings - see the messages.")
+        self.set_status("Shooting data settings read.")
+
+    def start_set_record(self):
+        choice = "1" if self.record_choice.get() == "Enabled" else "2"
+        self.run_async("Changing Record Shooting Data...", self.op_set,
+                       choice, "e", "Record Shooting Data set to:")
 
     def start_set_recording(self):
         choice = "1" if self.rec_choice.get() == "Simple" else "2"
@@ -1089,14 +1240,24 @@ class App(tk.Tk):
     def op_set(self, choice, cmd, success_text):
         lines = self.dev.run(cmd, 90, self.emit, prompt=PROMPT_CHOICE, answer=choice)
         messages = message_lines(lines)
+        refused = disabled_message(lines)
+        if refused:
+            self.q.put(("disabled", refused))
+            return
         ok = any(l.startswith(success_text) for l in messages)
         if ok:   # refresh the settings quietly, then tell the user once
             lines2 = self.dev.run("s", 90, self.emit)
             self.q.put(("shooting", parse_shooting(lines2), message_lines(lines2)))
+        if not messages:
+            messages = ["No answer. Make sure the newest sketch is uploaded to the Arduino."]
         self.q.put(("notice", "Camera settings", messages, not ok))
 
     # ---- d: delete ------------------------------------------------------------------------
     def start_delete(self):
+        if self.rec_enabled is False:
+            # do not ask to confirm a delete that will be refused; check the camera first
+            self.run_async("Reading the shooting data settings...", self.op_delete_check)
+            return
         if not messagebox.askyesno(
                 "Delete all roll data",
                 "This permanently deletes ALL shooting data stored in the camera.\n\n"
@@ -1105,9 +1266,25 @@ class App(tk.Tk):
             return
         self.run_async("Deleting the roll data...", self.op_delete)
 
+    def op_delete_check(self):
+        lines = self.dev.run("s", 90, self.emit)
+        info = parse_shooting(lines)
+        if info.get("record") == "DISABLED":
+            self.q.put(("disabled", ["ERROR: This command does not work " + DISABLED_MARK + ".",
+                                     DISABLED_HINT]))
+        else:
+            self.q.put(("shooting", info, message_lines(lines)))
+            if "recording" in info:
+                self.q.put(("notice", "Delete roll data", ["Record Shooting Data is now enabled. "
+                            "Press Delete all roll data again to delete."], False))
+
     def op_delete(self):
         lines = self.dev.run("d", 90, self.emit, prompt=PROMPT_DELETE, answer="y")
         messages = message_lines(lines)
+        refused = disabled_message(lines)
+        if refused:
+            self.q.put(("disabled", refused))
+            return
         ok = any(l.startswith("Roll data deleted") for l in messages)
         if ok:   # check the memory again so the Stored shooting data section is current
             lines2 = self.dev.run("m", 300, self.emit)
