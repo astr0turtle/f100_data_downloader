@@ -40,7 +40,7 @@ from tkinter import font as tkfont
 import serial
 from serial.tools import list_ports
 
-APP_TITLE = "Nikon F100 Data Downloader"
+APP_TITLE = "F100 Data Downloader"
 BAUD = 115200
 MENU_MARK = "F100 Data Downloader Commands:"
 
