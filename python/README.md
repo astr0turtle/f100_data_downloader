@@ -7,11 +7,6 @@ A window program for the "F100 Data Downloader" Arduino sketch. The Arduino
 stays connected to the camera exactly as before; this program talks to the
 Arduino over its USB port (115200 baud) and shows the results in tables.
 
-IMPORTANT: this version needs the NEW sketch (F100_Data_Downloader.ino). It adds
-two commands used by the Custom settings tab (b = read the settings bytes,
-w = write them). They are not listed in the menu. Upload the new sketch first.
-(The sketch is not part of this zip; it is a separate file.)
-
 Files
 -----
 - f100_data_downloader_gui.py   the program (Python source)
@@ -46,11 +41,10 @@ Using it
    - Custom settings   Read custom settings loads the 22 settings into
                        drop-downs (each shows the option number and text,
                        for example "0: Disabled (initial setting)"). Choose
-                       new values (a red dot marks each change), then press
-                       Apply changes. Undo changes resets the drop-downs.
-                       Settings that differ from the initial setting are
-                       highlighted. Save as text writes the same listing the
-                       sketch's c command prints.
+                       new values then press Apply changes. Undo changes resets
+                       the drop-downs. Settings that differ from the initial
+                       setting are highlighted. Save as text writes the same
+                       listing the sketch's c command prints.
    - Log               By default only the major events: the program's own
                        notes (they start with GUI) and the messages the Arduino
                        prints. Commands sent, the menu and the roll data rows
@@ -61,8 +55,6 @@ Using it
                        program's notes. You can switch at any time; the whole
                        session is redrawn. Save log... saves what is shown, so
                        tick it first when a log is needed for troubleshooting.
-                       The ? the program sends to check that the Arduino is
-                       there is never shown.
    - About             What the program is, and its licence (PolyForm
                        Noncommercial 1.0.0; the web addresses are clickable).
                       
@@ -76,7 +68,6 @@ Notes
   memory is empty (the camera's rule). Delete is refused while film is loaded.
 - If connecting fails, the Arduino may still be busy waiting for the camera
   (it waits up to 10 seconds). Wait a moment and try again.
-- A full download (30 rolls, about 14 KB) takes roughly 10-15 seconds.
 - Windows may show a SmartScreen or antivirus warning for a freshly built
   .exe (it is unsigned); choose "More info" / "Run anyway" or allow it.
 
