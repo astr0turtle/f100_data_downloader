@@ -9,12 +9,12 @@ Arduino over its USB port (115200 baud) and shows the results in tables.
 
 Files
 -----
-- f100_data_downloader_gui.py   the program (Python source)
-- app.ico                       the program icon (used for the .exe, window and taskbar)
-- app_logo.png                  the logo (window icon on non-Windows systems)
-- app_logo_small.png            the small logo shown at the top right of the window
-- build.bat                     builds the stand-alone F100Downloader.exe
-- README.md                     this file
+- f100_data_downloader_gui.py -    the program (Python source)
+- app.ico                     -   the program icon (used for the .exe, window and taskbar)
+- app_logo.png                -   the logo (window icon on non-Windows systems)
+- app_logo_small.png          -   the small logo shown at the top right of the window
+- build.bat                   -   builds the stand-alone F100Downloader.exe
+- README.md                   -   this file
 
 Building the .exe on a Windows PC
 ---------------------------------
