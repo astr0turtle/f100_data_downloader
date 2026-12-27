@@ -10,7 +10,7 @@ The F100 Data Downloader allows you to:
 - Get roll data from camera
 - Delete all roll data from camera
 - Display the number of rolls and frames in the camera memory
-- Enable/Disable recording of shooting data
+- Enable / Disable recording of shooting data
 - Display the current shooting data mode settings
 - Set Recording Mode Options (Simple / Detailed)
 - Set Memory Full Action (Delete Old Data / Stop Shooting)
