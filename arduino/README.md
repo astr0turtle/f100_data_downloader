@@ -9,6 +9,7 @@ F100 Data Downloader Commands:
  - d  Delete all roll data from camera
  - m  Display the number of rolls and frames in the camera memory
  - s  Display the current shooting data mode settings
+ - e  Enable / Disable recording of shooting data
  - r  Set Recording Mode (Simple / Detailed)
  - f  Set Memory Full Action (Delete Old Data / Stop Shooting)
  - c  List current CSM camera settings
