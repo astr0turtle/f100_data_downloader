@@ -142,8 +142,11 @@ class LogView:
 
 
 ABOUT_TITLE = "F100 Data Downloader"
-ABOUT_BODY = """This is a Windows/Linux/macOS program written in Python that provides an easy to use graphical interface for the f100_data_downloader_arduino.ino Arduino sketch available here:
+ABOUT_BODY = """This is a Windows/Linux/macOS program written in Python that provides an easy to use graphical interface for the f100_data_downloader_arduino.ino.
+The Arduino sketch available here:
 https://github.com/astr0turtle/f100_data_downloader/tree/main/arduino
+Complete details on how to build a data cable, and create the Arduino circuit is available on my web page here:
+https://www.astroturtle.com/arduino-data-downloader-for-the-nikon-f100-camera/
 The Arduino sketch was written for the Arduino Pro Micro and must be loaded on to the device using the Arduino IDE for this program to function.
 This Python program does not talk directly to the camera. It opens the Arduino’s USB serial port at 115200 baud (as the Arduino IDE Serial Monitor does), sends the sketch’s text commands, and turns the sketch outputs into tables, drop-downs and files.\n"""
 ABOUT_LICENSE = """* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
